@@ -30,6 +30,31 @@ enum SystemDock {
         restart()
     }
 
+    private static var attempts = 0
+    private static var lastAttempt = Date.distantPast
+    private static let setAutohide: (@convention(c) (UInt8) -> Void)? = {
+        let library = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_NOW)
+        return dlsym(library, "CoreDockSetAutoHideEnabled").map { unsafeBitCast($0, to: (@convention(c) (UInt8) -> Void).self) }
+    }()
+
+    /// After a restart the hidden macOS Dock sometimes keeps its strip of the screen, and macOS then stops
+    /// windows there. Telling the running Dock once more to hide frees it. True while that is still going on.
+    static func isFreeingSpace() -> Bool {
+        guard isReplaced, let setAutohide else { return false }
+        let isReserved = NSScreen.screens.contains { screen in
+            let frame = screen.frame, visible = screen.visibleFrame
+            return visible.minY - frame.minY > 10 || visible.minX - frame.minX > 10 || frame.maxX - visible.maxX > 10
+        }
+        guard isReserved else { attempts = 0; return false }
+        guard attempts < 6 else { return false }
+        if Date().timeIntervalSince(lastAttempt) > 1 {
+            lastAttempt = Date()
+            attempts += 1
+            setAutohide(1)
+        }
+        return true
+    }
+
     private static func read(_ key: String) -> Any? {
         CFPreferencesCopyAppValue(key as CFString, domain)
     }

@@ -34,12 +34,15 @@ final class WindowFitter {
             guard let self else { return }
             let old = self.space
             self.space = new
-            // Give windows that were fitted before their room back, then fit them to the new size
+            // Windows that were fitted before go straight to the new size, or fill the screen again
             for (window, entry) in self.memory {
                 guard let old, let fitted = entry.fitted, let frame = Self.frame(of: window), WindowFitRules.isSame(frame, fitted) else { continue }
-                Self.set(WindowFitRules.extended(frame, in: old), of: window)
-                self.memory[window]?.fitted = nil
-                self.memory[window]?.last = entry.before ?? frame
+                let full = WindowFitRules.extended(frame, in: old)
+                let target = new.flatMap { WindowFitRules.fitted(full, in: $0) }
+                Self.set(target ?? full, of: window)
+                let actual = Self.frame(of: window) ?? target ?? full
+                self.memory[window]?.last = actual
+                self.memory[window]?.fitted = target == nil ? nil : actual
             }
             if new != nil { apps.forEach(self.fitAll) }
         }
@@ -112,6 +115,12 @@ final class WindowFitter {
         let subrole: String? = AX.value(window, kAXSubroleAttribute)
         guard !isFullscreen, !isMinimized, subrole == nil || subrole == kAXStandardWindowSubrole else { return }
 
+        if memory[window] == nil, let target = WindowFitRules.adopted(frame, in: space) {
+            if target != frame { Self.set(target, of: window) }
+            let actual = Self.frame(of: window) ?? target
+            memory[window] = Memory(last: actual, fitted: actual)
+            return
+        }
         var entry = memory[window] ?? Memory(last: frame)
         guard let target = WindowFitRules.fitted(frame, in: space) else {
             entry.last = frame

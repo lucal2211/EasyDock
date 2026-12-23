@@ -308,6 +308,7 @@ private struct WorkspacesPane: View {
                             if let kind = item.widget { Image(systemName: kind.symbol).frame(width: 20) }
                             else if item.kind == .separator || item.kind == .spacer { Image(systemName: item.kind == .separator ? "line.diagonal" : "space").frame(width: 20) }
                             else if item.kind == .trash { Image(systemName: "trash").frame(width: 20) }
+                            else if item.kind == .group { Image(systemName: "square.grid.3x3.square").frame(width: 20) }
                             else { Image(nsImage: IconCache.shared.icon(for: item)).resizable().frame(width: 20, height: 20) }
                             Text(item.kind == .separator ? L("Separator") : item.kind == .spacer ? L("Space") : item.title)
                             Spacer()

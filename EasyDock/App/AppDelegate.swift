@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         terminationSource = source
 
         AppMonitor.shared.start()
+        if settings.replaceSystemDock { SystemDock.replace() }
         controller.start()
 
         let services = WidgetServices.shared
@@ -55,7 +56,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func applySettings() {
         hotKeys.setEnabled(settings.workspaceHotKeys)
-        if settings.replaceSystemDock { SystemDock.replace() } else { SystemDock.restore() }
+        if settings.replaceSystemDock != SystemDock.isReplaced {
+            if settings.replaceSystemDock { SystemDock.replace() } else { SystemDock.restore() }
+            controller.place()
+            // The macOS Dock needs a moment to restart before the free space is right
+            for delay in [1.0, 3.0] { DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.controller.place() } }
+        }
         if settings.checkForUpdates { updater.startAutomaticChecks() } else { updater.stopAutomaticChecks() }
         if settings.showStatusItem, statusItem == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -98,7 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if let number = Int(parts[1]) { store.activate(index: number - 1) }
                 else if let index = store.workspaces.firstIndex(where: { $0.name.caseInsensitiveCompare(parts[1]) == .orderedSame }) { store.activate(index: index) }
             case "open":
-                if let item = store.active.items.first(where: { $0.widget?.rawValue == parts[1] }) { DockActions.click(item) }
+                if let item = store.active.items.first(where: { $0.widget?.rawValue == parts[1] || $0.title == parts[1] }) { DockActions.click(item) }
             case "close": DockState.shared.closePopover()
             case "theme": if let theme = DockTheme(rawValue: parts[1]) { settings.theme = theme }
             case "settings": SettingsWindow.shared.show(SettingsPane(rawValue: parts[1]))

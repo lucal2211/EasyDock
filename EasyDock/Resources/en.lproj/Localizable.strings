@@ -19,6 +19,7 @@
 "Activity Monitor" = "Activity Monitor";
 "Add" = "Add";
 "Add App or Folder…" = "Add App or Folder…";
+"Add Apps…" = "Add Apps…";
 "Add Separator" = "Add Separator";
 "Add Web Link…" = "Add Web Link…";
 "Add a Web Link" = "Add a Web Link";
@@ -34,6 +35,7 @@
 "Analog Clock" = "Analog Clock";
 "Animate" = "Animate";
 "Animated Themes" = "Animated Themes";
+"App Folder" = "App Folder";
 "App, Folder or File…" = "App, Folder or File…";
 "Appearance" = "Appearance";
 "Apps" = "Apps";
@@ -117,11 +119,13 @@
 "Display" = "Display";
 "Display Off" = "Display Off";
 "Display with the pointer" = "Display with the pointer";
+"Dissolve Folder" = "Dissolve Folder";
 "Don't store passwords and keys in the clipboard history" = "Don't store passwords and keys in the clipboard history";
 "Down" = "Down";
 "Downloading …" = "Downloading …";
 "Downloads" = "Downloads";
 "Drag a file onto an app" = "Drag a file onto an app";
+"Drag apps from the Dock onto the folder, or add them with the plus button." = "Drag apps from the Dock onto the folder, or add them with the plus button.";
 "Drop files on the tray in the Dock to park them, and drag them out wherever you need them." = "Drop files on the tray in the Dock to park them, and drag them out wherever you need them.";
 "EasyDock %@ is available" = "EasyDock %@ is available";
 "EasyDock Settings" = "EasyDock Settings";
@@ -201,7 +205,9 @@
 "More options and recording" = "More options and recording";
 "Move Here" = "Move Here";
 "Move the pointer to the screen edge to bring it back. In full screen apps it is always hidden." = "Move the pointer to the screen edge to bring it back. In full screen apps it is always hidden.";
+"Move to the Dock" = "Move to the Dock";
 "Music" = "Music";
+"Name" = "Name";
 "Needs Accessibility access" = "Needs Accessibility access";
 "Needs permission" = "Needs permission";
 "Needs permission: %@" = "Needs permission: %@";
@@ -209,6 +215,7 @@
 "Network" = "Network";
 "Never" = "Never";
 "New" = "New";
+"New App Folder" = "New App Folder";
 "New Event" = "New Event";
 "New Workspace" = "New Workspace";
 "New event, e.g. Fri 2 pm Study group" = "New event, e.g. Fri 2 pm Study group";
@@ -231,6 +238,7 @@
 "One Less" = "One Less";
 "Only the built-in display can be dimmed." = "Only the built-in display can be dimmed.";
 "Open" = "Open";
+"Open and Rename" = "Open and Rename";
 "Open and hide all others" = "Open and hide all others";
 "Open at login" = "Open at login";
 "Open in Finder" = "Open in Finder";
@@ -250,6 +258,7 @@
 "Play a sound" = "Play a sound";
 "Position" = "Position";
 "Productivity" = "Productivity";
+"Put into App Folder" = "Put into App Folder";
 "Quick Look" = "Quick Look";
 "Quick Note" = "Quick Note";
 "Quit" = "Quit";
@@ -260,6 +269,7 @@
 "Reminders widget" = "Reminders widget";
 "Remove" = "Remove";
 "Remove from Dock" = "Remove from Dock";
+"Remove from Folder" = "Remove from Folder";
 "Replace the macOS Dock" = "Replace the macOS Dock";
 "Reset" = "Reset";
 "Resume" = "Resume";

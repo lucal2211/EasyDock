@@ -19,6 +19,7 @@
 "Activity Monitor" = "Aktivitätsanzeige";
 "Add" = "Hinzufügen";
 "Add App or Folder…" = "App oder Ordner hinzufügen …";
+"Add Apps…" = "Apps hinzufügen …";
 "Add Separator" = "Trenner hinzufügen";
 "Add Web Link…" = "Weblink hinzufügen …";
 "Add a Web Link" = "Weblink hinzufügen";
@@ -34,6 +35,7 @@
 "Analog Clock" = "Analoguhr";
 "Animate" = "Animieren";
 "Animated Themes" = "Animierte Themes";
+"App Folder" = "App-Ordner";
 "App, Folder or File…" = "App, Ordner oder Datei …";
 "Appearance" = "Erscheinungsbild";
 "Apps" = "Apps";
@@ -117,11 +119,13 @@
 "Display" = "Bildschirm";
 "Display Off" = "Bildschirm aus";
 "Display with the pointer" = "Bildschirm mit dem Mauszeiger";
+"Dissolve Folder" = "Ordner auflösen";
 "Don't store passwords and keys in the clipboard history" = "Passwörter und Schlüssel nicht im Verlauf speichern";
 "Down" = "Offline";
 "Downloading …" = "Wird geladen …";
 "Downloads" = "Downloads";
 "Drag a file onto an app" = "Datei auf eine App ziehen";
+"Drag apps from the Dock onto the folder, or add them with the plus button." = "Zieh Apps aus dem Dock auf den Ordner oder füge sie mit dem Plus hinzu.";
 "Drop files on the tray in the Dock to park them, and drag them out wherever you need them." = "Leg Dateien auf der Ablage im Dock ab und zieh sie dort heraus, wo du sie brauchst.";
 "EasyDock %@ is available" = "EasyDock %@ ist verfügbar";
 "EasyDock Settings" = "EasyDock-Einstellungen";
@@ -201,7 +205,9 @@
 "More options and recording" = "Weitere Optionen und Aufnahme";
 "Move Here" = "Hierher bewegen";
 "Move the pointer to the screen edge to bring it back. In full screen apps it is always hidden." = "Zeiger an den Bildschirmrand bewegen, um es zurückzuholen. In Vollbild-Apps ist es immer ausgeblendet.";
+"Move to the Dock" = "Zurück ins Dock legen";
 "Music" = "Musik";
+"Name" = "Name";
 "Needs Accessibility access" = "Braucht Zugriff auf Bedienungshilfen";
 "Needs permission" = "Braucht Freigabe";
 "Needs permission: %@" = "Braucht Freigabe: %@";
@@ -209,6 +215,7 @@
 "Network" = "Netzwerk";
 "Never" = "Nie";
 "New" = "Neu";
+"New App Folder" = "Neuer App-Ordner";
 "New Event" = "Neuer Termin";
 "New Workspace" = "Neuer Arbeitsbereich";
 "New event, e.g. Fri 2 pm Study group" = "Neuer Termin, z. B. Fr 14 Uhr Lerngruppe";
@@ -231,6 +238,7 @@
 "One Less" = "Eins weniger";
 "Only the built-in display can be dimmed." = "Nur der eingebaute Bildschirm lässt sich dimmen.";
 "Open" = "Öffnen";
+"Open and Rename" = "Öffnen und umbenennen";
 "Open and hide all others" = "Öffnen und alle anderen ausblenden";
 "Open at login" = "Bei der Anmeldung öffnen";
 "Open in Finder" = "Im Finder öffnen";
@@ -250,6 +258,7 @@
 "Play a sound" = "Ton abspielen";
 "Position" = "Position";
 "Productivity" = "Produktivität";
+"Put into App Folder" = "In App-Ordner legen";
 "Quick Look" = "Übersicht";
 "Quick Note" = "Kurznotiz";
 "Quit" = "Beenden";
@@ -260,6 +269,7 @@
 "Reminders widget" = "Widget „Erinnerungen“";
 "Remove" = "Entfernen";
 "Remove from Dock" = "Aus dem Dock entfernen";
+"Remove from Folder" = "Aus dem Ordner entfernen";
 "Replace the macOS Dock" = "macOS-Dock ersetzen";
 "Reset" = "Zurücksetzen";
 "Resume" = "Fortsetzen";

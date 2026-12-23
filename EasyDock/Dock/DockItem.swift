@@ -2,7 +2,7 @@ import AppKit
 
 /// One tile in the Dock.
 struct DockItem: Codable, Identifiable, Equatable {
-    enum Kind: String, Codable { case app, folder, file, link, widget, separator, spacer, trash, launcher }
+    enum Kind: String, Codable { case app, folder, file, link, widget, separator, spacer, trash, launcher, group }
 
     var id = UUID()
     var kind: Kind
@@ -15,6 +15,8 @@ struct DockItem: Codable, Identifiable, Equatable {
     var config: [String: String] = [:]
     /// Picture chosen by the user instead of the app's own icon.
     var iconPath: String?
+    /// The apps in an app folder (`group`).
+    var children: [DockItem]?
 
     static func app(_ url: URL) -> DockItem {
         DockItem(kind: .app, title: FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: ""),
@@ -27,6 +29,10 @@ struct DockItem: Codable, Identifiable, Equatable {
 
     static func widget(_ kind: WidgetKind, _ config: [String: String] = [:]) -> DockItem {
         DockItem(kind: .widget, title: kind.title, widget: kind, config: config)
+    }
+
+    static func group(_ title: String, _ apps: [DockItem] = []) -> DockItem {
+        DockItem(kind: .group, title: title, children: apps)
     }
 
     static func link(_ url: URL, title: String? = nil) -> DockItem {
@@ -53,7 +59,7 @@ struct DockItem: Codable, Identifiable, Equatable {
     /// Apps, folders and links grow under the pointer; widgets keep their size.
     var magnifies: Bool {
         switch kind {
-        case .app, .folder, .file, .link, .trash, .launcher: return true
+        case .app, .folder, .file, .link, .trash, .launcher, .group: return true
         case .widget, .separator, .spacer: return false
         }
     }

@@ -8,7 +8,7 @@ A Dock for macOS with widgets, workspaces and Liquid Glass. It starts with the s
 
 | | |
 |---|---|
-| **Dock** | Apps, folders, files, web links, separators, spaces and the trash. Magnification, running and active markers, badges, launch bounce, drag to reorder, drop files on apps, folders that open as a grid, your own picture for any icon. |
+| **Dock** | Apps, folders, files, web links, separators, spaces and the trash. Magnification, running and active markers, badges, launch bounce, drag to reorder, drop files on apps, folders that open as a grid, **app folders** you create and name yourself (drag apps onto them), your own picture for any icon. |
 | **Windows** | Previews when you rest on a running app; the window list, hide and quit on right-click. |
 | **Widgets** | 66 of them, see below. Click one to open its panel. |
 | **Workspaces** | Every workspace has its own apps, folders, links, widgets and theme. Switch with ⌃⌥1 … ⌃⌥9, ⌃⌥W for the next one, or by swiping sideways over the Dock. Ready-made: Work, Music, Design, Code. |

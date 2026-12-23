@@ -88,7 +88,7 @@ final class DockStore: ObservableObject {
 
     func add(_ item: DockItem, at index: Int? = nil) {
         if item.kind == .app, let bundleID = item.bundleID,
-           active.items.contains(where: { $0.bundleID == bundleID }) { return }
+           active.items.contains(where: { $0.bundleID == bundleID || $0.children?.contains { $0.bundleID == bundleID } == true }) { return }
         // New tiles go before the trash, like in the macOS Dock
         let end = active.items.last?.kind == .trash ? active.items.count - 1 : active.items.count
         active.items.insert(item, at: min(max(0, index ?? end), active.items.count))
@@ -106,6 +106,46 @@ final class DockStore: ObservableObject {
               let to = active.items.firstIndex(where: { $0.id == target }) else { return }
         let item = active.items.remove(at: from)
         active.items.insert(item, at: to)
+    }
+
+    // MARK: App folders
+
+    var groups: [DockItem] { active.items.filter { $0.kind == .group } }
+
+    /// Puts an app into a folder; it leaves its old place in the Dock.
+    func put(_ app: DockItem, into group: UUID) {
+        guard app.kind == .app else { return }
+        active.items.removeAll { $0.id == app.id }
+        guard let index = active.items.firstIndex(where: { $0.id == group }) else { return }
+        var apps = active.items[index].children ?? []
+        if !apps.contains(where: { $0.bundleID != nil ? $0.bundleID == app.bundleID : $0.path == app.path }) {
+            var app = app
+            app.id = UUID() // running apps come with a temporary ID
+            apps.append(app)
+        }
+        active.items[index].children = apps
+    }
+
+    /// Creates a folder where the app is now.
+    func makeGroup(with app: DockItem) {
+        let index = active.items.firstIndex { $0.id == app.id } ?? active.items.lastIndex { $0.kind == .app }.map { $0 + 1 } ?? 0
+        let group = DockItem.group(L("App Folder"))
+        active.items.insert(group, at: index)
+        put(app, into: group.id)
+    }
+
+    /// Takes an app out; with `keep` it goes back into the Dock behind the folder.
+    func takeOut(_ app: UUID, of group: UUID, keep: Bool) {
+        guard let index = active.items.firstIndex(where: { $0.id == group }),
+              let item = active.items[index].children?.first(where: { $0.id == app }) else { return }
+        active.items[index].children?.removeAll { $0.id == app }
+        if keep { active.items.insert(item, at: index + 1) }
+    }
+
+    func dissolve(_ group: UUID) {
+        guard let index = active.items.firstIndex(where: { $0.id == group }) else { return }
+        let apps = active.items[index].children ?? []
+        active.items.replaceSubrange(index...index, with: apps)
     }
 
     var usedWidgets: Set<WidgetKind> { Set(active.items.compactMap(\.widget)) }

@@ -43,7 +43,7 @@ final class DockState: ObservableObject {
         let store = DockStore.shared, monitor = AppMonitor.shared
         var items = store.active.items
         guard AppSettings.shared.showRunningApps else { return items }
-        let pinned = Set(items.filter { $0.kind == .app }.compactMap(\.bundleID))
+        let pinned = Set((items + items.flatMap { $0.children ?? [] }).filter { $0.kind == .app }.compactMap(\.bundleID))
         let extra = monitor.apps.filter { app in app.bundleID.map { !pinned.contains($0) } ?? false }
         guard !extra.isEmpty else { return items }
         let tiles = extra.map { app in

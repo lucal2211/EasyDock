@@ -54,6 +54,19 @@ enum WindowFitRules {
         return result
     }
 
+    /// For windows seen for the first time, e.g. after EasyDock was restarted: one that starts at the
+    /// menu bar and ends about where the Dock begins was fitted before. Returns its frame for the current Dock.
+    static func adopted(_ frame: CGRect, in space: Space) -> CGRect? {
+        guard frame.minY - space.screen.minY < 50, let target = fitted(extended(frame, in: space), in: space) else { return nil }
+        let offset: CGFloat
+        switch space.side {
+        case .bottom: offset = target.maxY - frame.maxY
+        case .left: offset = target.minX - frame.minX
+        case .right: offset = target.maxX - frame.maxX
+        }
+        return abs(offset) <= 24 ? target : nil
+    }
+
     static func isSame(_ a: CGRect, _ b: CGRect) -> Bool {
         abs(a.minX - b.minX) < 3 && abs(a.minY - b.minY) < 3 && abs(a.width - b.width) < 3 && abs(a.height - b.height) < 3
     }

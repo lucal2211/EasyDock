@@ -55,6 +55,9 @@ final class DockController {
 
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in self?.place() }
         settings.objectWillChange.sink { [weak self] _ in DispatchQueue.main.async { self?.place() } }.store(in: &cancellables)
+        // More or fewer tiles change the size of the Dock, and with it the room for windows
+        DockStore.shared.$workspaces.map { _ in () }.merge(with: DockStore.shared.$activeID.map { _ in () }, AppMonitor.shared.$apps.map { _ in () })
+            .debounce(for: .seconds(0.05), scheduler: DispatchQueue.main).sink { [weak self] in self?.place() }.store(in: &cancellables)
         state.$hovered.removeDuplicates().sink { [weak self] id in
             guard let self else { return }
             if self.isPreview, let id, id != self.state.openItem { self.closePopover() }
@@ -96,7 +99,8 @@ final class DockController {
         }
     }
 
-    private func place() {
+    /// Also called after the macOS Dock was hidden or brought back, which changes the free space.
+    func place() {
         guard let screen = chosenScreen() else { return }
         self.screen = screen
         let edge = settings.edge
@@ -251,7 +255,7 @@ final class DockController {
             if bounds.contains(whole) { fullscreen = true }
         }
         isCovered = covered
-        fitWindows(screen: whole, mainHeight: main.frame.maxY, depth: depth + DockView.margin)
+        fitWindows(screen: whole, mainHeight: main.frame.maxY, depth: depth)
         isFullscreen = fullscreen
         if shouldHide { if !state.isHidden, state.pointer == nil, state.openItem == nil { hideIfNeeded(after: 0.25) } }
         else if state.isHidden { state.isHidden = false; pointerMoved() }
@@ -260,7 +264,8 @@ final class DockController {
     /// Maximized windows end at the Dock while it's always visible.
     private func fitWindows(screen: CGRect, mainHeight: CGFloat, depth: CGFloat) {
         var space: WindowFitRules.Space?
-        if settings.fitWindows, settings.hideMode == .never {
+        let isFreeing = SystemDock.isFreeingSpace()
+        if settings.fitWindows, settings.hideMode == .never, !isFreeing {
             let side: WindowFitRules.Side, edge: CGFloat
             switch settings.edge {
             case .bottom: side = .bottom; edge = mainHeight - panel.frame.minY

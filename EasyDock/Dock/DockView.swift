@@ -134,14 +134,16 @@ struct DockTile: View {
             if let kind = item.widget {
                 WidgetTile(item: item, kind: kind, tile: tile * 0.94, compact: settings.edge.isVertical, fill: theme.widgetFill).padding(tile * 0.03)
             }
+        case .group: AppGroupIcon(item: item, size: tile * scale)
         case .trash: TrashIcon().padding(tile * scale * 0.06)
         default: AppIcon(item: item, size: tile * scale)
         }
     }
 
     @ViewBuilder private var indicator: some View {
-        if settings.showIndicators, monitor.isRunning(item) {
-            let isFront = monitor.frontmost != nil && monitor.frontmost == item.bundleID
+        let apps = item.children ?? [item]
+        if settings.showIndicators, apps.contains(where: monitor.isRunning) {
+            let isFront = monitor.frontmost != nil && apps.contains { $0.bundleID == monitor.frontmost }
             let long: CGFloat = isFront ? 12 : 4
             Capsule().fill(Color.primary.opacity(isFront ? 0.9 : 0.55))
                 .frame(width: settings.edge.isVertical ? 4 : long, height: settings.edge.isVertical ? long : 4)
@@ -163,8 +165,10 @@ struct DockTile: View {
 }
 
 /// An app, folder, file or link icon in the chosen style, with badge and launch bounce.
-private struct AppIcon: View {
+struct AppIcon: View {
     let item: DockItem, size: CGFloat
+    /// Inside a folder tile: no badge and no bounce.
+    var isMiniature = false
     @EnvironmentObject var monitor: AppMonitor
     @EnvironmentObject var settings: AppSettings
     @State private var isUp = false
@@ -174,15 +178,11 @@ private struct AppIcon: View {
         picture
             .padding(item.kind == .link ? size * 0.1 : 0)
             .overlay(alignment: .topTrailing) {
-                if let badge = monitor.badge(for: item) {
-                    Text(badge).font(.system(size: max(9, size * 0.2), weight: .semibold)).foregroundStyle(.white).lineLimit(1)
-                        .padding(.horizontal, size * 0.08).frame(minWidth: size * 0.34, minHeight: size * 0.34)
-                        .background(Color.red, in: Capsule()).fixedSize()
-                }
+                if !isMiniature, let badge = monitor.badge(for: item) { BadgeView(text: badge, size: size) }
             }
             .offset(settings.edge.outward(isUp ? -size * 0.35 : 0))
             .onChange(of: isLaunching, initial: true) { _, launching in
-                guard settings.bounceIcons else { return }
+                guard settings.bounceIcons, !isMiniature else { return }
                 if launching { withAnimation(.easeOut(duration: 0.32).repeatForever(autoreverses: true)) { isUp = true } }
                 else { withAnimation(.easeIn(duration: 0.2)) { isUp = false } }
             }
@@ -233,13 +233,15 @@ private struct TrashIcon: View {
 
 /// Right-clicks and control-clicks open a real AppKit menu, built only when it's needed.
 struct SecondaryClick: NSViewRepresentable {
+    var closesPanel = true
     let menu: () -> NSMenu
 
     func makeNSView(context: Context) -> ClickView { ClickView() }
-    func updateNSView(_ view: ClickView, context: Context) { view.makeMenu = menu }
+    func updateNSView(_ view: ClickView, context: Context) { view.makeMenu = menu; view.closesPanel = closesPanel }
 
     final class ClickView: NSView {
         var makeMenu: (() -> NSMenu)?
+        var closesPanel = true
 
         override func hitTest(_ point: NSPoint) -> NSView? {
             guard let event = NSApp.currentEvent else { return nil }
@@ -251,7 +253,7 @@ struct SecondaryClick: NSViewRepresentable {
         override func mouseDown(with event: NSEvent) { show(event) }
         private func show(_ event: NSEvent) {
             guard let menu = makeMenu?() else { return }
-            DockState.shared.closePopover()
+            if closesPanel { DockState.shared.closePopover() }
             NSMenu.popUpContextMenu(menu, with: event, for: self)
         }
     }
@@ -269,15 +271,26 @@ private struct TileDrop: DropDelegate {
 
     func dropEntered(info: DropInfo) {
         if let dragged = state.dragged {
+            if canTake(dragged) { isTargeted = true; return }
             withAnimation(.spring(duration: 0.25)) { DockStore.shared.move(dragged, to: item.id) }
         } else { isTargeted = true }
+    }
+    /// An app over a folder goes into it when dropped, instead of changing places.
+    private func canTake(_ dragged: UUID) -> Bool {
+        item.kind == .group && DockStore.shared.item(dragged)?.kind == .app
     }
     func dropExited(info: DropInfo) { isTargeted = false }
     func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: state.dragged != nil ? .move : .copy) }
 
     func performDrop(info: DropInfo) -> Bool {
         isTargeted = false
-        if state.dragged != nil { state.dragged = nil; return true }
+        if let dragged = state.dragged {
+            if canTake(dragged), let app = DockStore.shared.item(dragged) {
+                withAnimation(.spring(duration: 0.3)) { DockStore.shared.put(app, into: item.id) }
+            }
+            state.dragged = nil
+            return true
+        }
         let providers = info.itemProviders(for: [.fileURL, .url])
         guard !providers.isEmpty else { return false }
         Task { @MainActor in

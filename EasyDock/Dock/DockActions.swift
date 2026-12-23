@@ -18,6 +18,7 @@ enum DockActions {
             guard let url = item.fileURL else { missing(item); return }
             if flags.contains(.command) { NSWorkspace.shared.open(url); return }
             state.openPopover?(item.id, AnyView(FolderPanel(root: url, title: item.title).frame(width: 340)))
+        case .group: state.openPopover?(item.id, AnyView(AppGroupPanel(id: item.id)))
         case .file:
             guard let url = item.fileURL else { missing(item); return }
             NSWorkspace.shared.open(url)
@@ -57,7 +58,9 @@ enum DockActions {
         let store = DockStore.shared
         let isOnlyApps = !files.isEmpty && files.allSatisfy { $0.pathExtension == "app" }
 
-        if item.kind == .trash, !files.isEmpty {
+        if item.kind == .group, isOnlyApps {
+            for url in files { store.put(.app(url), into: item.id) }
+        } else if item.kind == .trash, !files.isEmpty {
             NSWorkspace.shared.recycle(files) { _, error in
                 DispatchQueue.main.async {
                     DockState.shared.toast(error?.localizedDescription ?? LF("%d moved to the trash", files.count), symbol: "trash.fill")
@@ -112,6 +115,12 @@ enum DockMenus {
                 menu.addItem(ActionItem(L("Open")) { NSWorkspace.shared.open(url) })
                 menu.addItem(ActionItem(L("Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([url]) })
             }
+        case .group:
+            for app in (item.children ?? []).prefix(20) { menu.addItem(ActionItem(app.title) { DockActions.openApp(app) }) }
+            if item.children?.isEmpty == false { menu.addItem(.separator()) }
+            menu.addItem(ActionItem(L("Open and Rename"), symbol: "pencil") { DockActions.click(item) })
+            menu.addItem(ActionItem(L("Add Apps…"), symbol: "plus.app") { chooseApps(for: item.id) })
+            menu.addItem(ActionItem(L("Dissolve Folder"), symbol: "folder.badge.minus") { withAnimation { store.dissolve(item.id) } })
         case .trash:
             menu.addItem(ActionItem(L("Open")) { DockActions.click(item) })
             menu.addItem(ActionItem(L("Empty Trash…")) { emptyTrash() })
@@ -128,6 +137,15 @@ enum DockMenus {
         default: break
         }
 
+        if item.kind == .app {
+            let folders = NSMenuItem(title: L("Put into App Folder"), action: nil, keyEquivalent: "")
+            folders.image = NSImage(systemSymbolName: "square.grid.3x3.square", accessibilityDescription: nil)
+            folders.submenu = NSMenu()
+            for group in store.groups { folders.submenu?.addItem(ActionItem(group.title) { withAnimation { store.put(item, into: group.id) } }) }
+            if !store.groups.isEmpty { folders.submenu?.addItem(.separator()) }
+            folders.submenu?.addItem(ActionItem(L("New App Folder"), symbol: "plus") { withAnimation { store.makeGroup(with: item) } })
+            menu.addItem(folders)
+        }
         if !isTransient {
             if [.app, .folder, .file, .link].contains(item.kind) {
                 menu.addItem(ActionItem(L("Change Icon…")) { chooseIcon(item) })
@@ -185,6 +203,12 @@ enum DockMenus {
         let add = NSMenuItem(title: L("Add"), action: nil, keyEquivalent: "")
         add.submenu = NSMenu()
         add.submenu?.addItem(ActionItem(L("App, Folder or File…"), symbol: "plus.app") { chooseFiles(at: index) })
+        add.submenu?.addItem(ActionItem(L("App Folder"), symbol: "square.grid.3x3.square") {
+            let group = DockItem.group(L("App Folder"))
+            withAnimation { store.add(group, at: index) }
+            // Open it right away, so it can be named and filled
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { DockActions.click(group) }
+        })
         add.submenu?.addItem(ActionItem(L("Web Link…"), symbol: "link") { addLink(at: index) })
         add.submenu?.addItem(ActionItem(L("Separator"), symbol: "line.diagonal") { store.add(DockItem(kind: .separator), at: index) })
         add.submenu?.addItem(ActionItem(L("Space"), symbol: "space") { store.add(DockItem(kind: .spacer), at: index) })
@@ -213,6 +237,32 @@ enum DockMenus {
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK else { return }
         for url in panel.urls { DockStore.shared.add(.from(url), at: index) }
+    }
+
+    static func chooseApps(for group: UUID) {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        DockState.shared.closePopover()
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls {
+            // An app that is already in the Dock moves into the folder
+            let app = DockItem.app(url)
+            let pinned = DockStore.shared.active.items.first { $0.kind == .app && $0.bundleID != nil && $0.bundleID == app.bundleID }
+            DockStore.shared.put(pinned ?? app, into: group)
+        }
+        if let item = DockStore.shared.item(group) { DockActions.click(item) }
+    }
+
+    static func groupedAppMenu(_ app: DockItem, in group: UUID) -> NSMenu {
+        let menu = NSMenu()
+        addApp(app, false, to: menu)
+        menu.addItem(.separator())
+        menu.addItem(ActionItem(L("Move to the Dock"), symbol: "dock.arrow.down.rectangle") { withAnimation { DockStore.shared.takeOut(app.id, of: group, keep: true) } })
+        menu.addItem(ActionItem(L("Remove from Folder"), symbol: "minus.circle") { withAnimation { DockStore.shared.takeOut(app.id, of: group, keep: false) } })
+        return menu
     }
 
     static func addLink(at index: Int?) {
