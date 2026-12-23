@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+      - name: Logic tests
+        run: Tests/run.sh
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project EasyDock.xcodeproj -scheme EasyDock -configuration Release -derivedDataPath build build | tail -n 30

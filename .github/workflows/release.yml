@@ -1,0 +1,78 @@
+name: Release
+
+# Builds a universal, ad-hoc signed EasyDock.app and attaches EasyDock-<version>.dmg
+# to a GitHub release. Runs when a tag like v1.0 is pushed, or manually
+# (Actions → Release → Run workflow), which tags the current commit.
+# Release notes come from .github/release-notes/<tag>.md if that file exists.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v1.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  APP: EasyDock
+
+jobs:
+  build:
+    runs-on: macos-26
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Build
+        run: |
+          xcodebuild -project "$APP.xcodeproj" -target "$APP" -configuration Release \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO SYMROOT="$PWD/build" build | tail -n 30
+          codesign --verify --deep --strict "build/Release/$APP.app"
+          lipo -info "build/Release/$APP.app/Contents/MacOS/$APP"
+
+      - name: Create DMG
+        run: |
+          VERSION="${TAG#v}"
+          mkdir -p dmg
+          cp -R "build/Release/$APP.app" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "$APP" -srcfolder dmg -ov -format UDZO "$APP-$VERSION.dmg"
+          echo "DMG=$APP-$VERSION.dmg" >> "$GITHUB_ENV"
+
+      - name: Publish release
+        run: |
+          SHA=$(shasum -a 256 "$DMG" | cut -d' ' -f1)
+          NOTES=".github/release-notes/$TAG.md"
+          if [ -f "$NOTES" ]; then cp "$NOTES" notes.md; else echo "Release $TAG" > notes.md; fi
+          printf '\n\nSHA-256 (DMG): `%s`\n' "$SHA" >> notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$DMG" --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" "$DMG" --target "$GITHUB_SHA" --title "$APP ${TAG#v}" --notes-file notes.md
+          fi
+
+      - name: Update Homebrew cask
+        run: |
+          VERSION="${TAG#v}"
+          SHA=$(shasum -a 256 "$DMG" | cut -d' ' -f1)
+          git fetch origin main
+          git checkout -B main origin/main
+          sed -i '' -e "s/^  version \".*\"/  version \"$VERSION\"/" -e "s/^  sha256 \".*\"/  sha256 \"$SHA\"/" Casks/easydock.rb
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update Homebrew cask to $VERSION"
+          git push origin main
+

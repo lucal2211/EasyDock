@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Keys Xcode can't generate from INFOPLIST_KEY_ build settings; merged with the generated Info.plist -->
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>EasyDock changes the volume of single apps in the volume mixer.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>EasyDock opens and empties the trash, switches Dark Mode and saves notes to Apple Notes.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>EasyDock shows your downloads in the Dock.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>EasyDock shows the contents of folders you put in the Dock.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>EasyDock shows the contents of folders you put in the Dock.</string>
+</dict>
+</plist>

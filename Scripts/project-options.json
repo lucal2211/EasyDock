@@ -1,0 +1,11 @@
+{
+ "scripts": [
+  { "name": "Build MediaRemote Adapter", "command": "bash \"${SRCROOT}/Scripts/build-mediaremote-adapter.sh\"" }
+ ],
+ "target_settings": {
+  "INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription": "EasyDock shows your upcoming events in the Dock.",
+  "INFOPLIST_KEY_NSRemindersFullAccessUsageDescription": "EasyDock shows and checks off your reminders in the Dock.",
+  "INFOPLIST_KEY_NSHumanReadableCopyright": "MIT License",
+  "INFOPLIST_FILE": "EasyDock/Info.plist"
+ }
+}
