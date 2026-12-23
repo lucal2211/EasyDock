@@ -150,6 +150,17 @@ private struct GeneralPane: View {
             }
             Section {
                 Picker(L("Hide automatically"), selection: $settings.hideMode) { ForEach(HideMode.allCases) { Text($0.title).tag($0) } }
+                if settings.hideMode == .never {
+                    Toggle(L("Keep windows clear of the Dock"), isOn: $settings.fitWindows)
+                    if settings.fitWindows, !AXIsProcessTrusted() {
+                        LabeledContent(L("Needs Accessibility access")) {
+                            Button(L("Allow…")) {
+                                _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+                                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(url) }
+                            }
+                        }
+                    }
+                }
             } footer: { Footnote(L("Move the pointer to the screen edge to bring it back. In full screen apps it is always hidden.")) }
             Section {
                 Toggle(L("Icon in the menu bar"), isOn: $settings.showStatusItem)
@@ -414,7 +425,7 @@ private struct PermissionsPane: View {
     var body: some View {
         Form {
             Section {
-                row(L("Accessibility"), L("Badges and the window list of an app"), AXIsProcessTrusted(), "Privacy_Accessibility") {
+                row(L("Accessibility"), L("Windows that end at the Dock, badges and the window list of an app"), AXIsProcessTrusted(), "Privacy_Accessibility") {
                     _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
                 }
                 row(L("Screen Recording"), L("Window previews"), CGPreflightScreenCaptureAccess(), "Privacy_ScreenCapture") { CGRequestScreenCaptureAccess() }

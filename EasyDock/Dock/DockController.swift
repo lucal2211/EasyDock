@@ -208,6 +208,7 @@ final class DockController {
         }
     }
     private var isFullscreen = false
+    private let fitter = WindowFitter()
 
     private func reveal() {
         hideWork?.cancel()
@@ -250,10 +251,29 @@ final class DockController {
             if bounds.contains(whole) { fullscreen = true }
         }
         isCovered = covered
+        fitWindows(screen: whole, mainHeight: main.frame.maxY, depth: depth + DockView.margin)
         isFullscreen = fullscreen
         if shouldHide { if !state.isHidden, state.pointer == nil, state.openItem == nil { hideIfNeeded(after: 0.25) } }
         else if state.isHidden { state.isHidden = false; pointerMoved() }
     }
+
+    /// Maximized windows end at the Dock while it's always visible.
+    private func fitWindows(screen: CGRect, mainHeight: CGFloat, depth: CGFloat) {
+        var space: WindowFitRules.Space?
+        if settings.fitWindows, settings.hideMode == .never {
+            let side: WindowFitRules.Side, edge: CGFloat
+            switch settings.edge {
+            case .bottom: side = .bottom; edge = mainHeight - panel.frame.minY
+            case .left: side = .left; edge = panel.frame.minX
+            case .right: side = .right; edge = panel.frame.maxX
+            }
+            space = WindowFitRules.Space(side: side, edge: edge, depth: depth.rounded(), screen: screen)
+        }
+        fitter.update(space: space, apps: AppMonitor.shared.apps.map(\.pid))
+    }
+
+    /// Gives the windows their full size back before EasyDock quits.
+    func stop() { fitter.stop() }
 
     // MARK: Panels
 

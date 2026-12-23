@@ -46,7 +46,6 @@
 "Aurora" = "Polarlicht";
 "Back to work" = "Weiter geht's";
 "Badges" = "Kennzeichen";
-"Badges and the window list of an app" = "Kennzeichen und Fensterliste einer App";
 "Badges need Accessibility access, window previews need Screen Recording access (see Permissions)." = "Kennzeichen brauchen Zugriff auf Bedienungshilfen, Fenstervorschauen auf Bildschirmaufnahme (siehe Berechtigungen).";
 "Battery" = "Batterie";
 "Bottom" = "Unten";
@@ -176,6 +175,7 @@
 "Join" = "Beitreten";
 "Keep Awake" = "Wach halten";
 "Keep in Dock" = "Im Dock behalten";
+"Keep windows clear of the Dock" = "Fenster enden über dem Dock";
 "Language" = "Sprache";
 "Left" = "Links";
 "Light" = "Hell";
@@ -202,6 +202,7 @@
 "Move Here" = "Hierher bewegen";
 "Move the pointer to the screen edge to bring it back. In full screen apps it is always hidden." = "Zeiger an den Bildschirmrand bewegen, um es zurückzuholen. In Vollbild-Apps ist es immer ausgeblendet.";
 "Music" = "Musik";
+"Needs Accessibility access" = "Braucht Zugriff auf Bedienungshilfen";
 "Needs permission" = "Braucht Freigabe";
 "Needs permission: %@" = "Braucht Freigabe: %@";
 "Neon City" = "Neonstadt";
@@ -356,6 +357,7 @@
 "Window" = "Fenster";
 "Window previews" = "Fenstervorschauen";
 "Window to clipboard" = "Fenster in die Zwischenablage";
+"Windows that end at the Dock, badges and the window list of an app" = "Fenster über dem Dock enden lassen, Kennzeichen und Fensterliste einer App";
 "Windows, quit, options and adding tiles" = "Fenster, Beenden, Optionen und Hinzufügen";
 "Winter" = "Winter";
 "Work" = "Arbeit";

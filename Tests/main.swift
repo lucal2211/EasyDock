@@ -42,6 +42,22 @@ check(DockLayout.fittingTile(units: [1, 1, 1], wanted: 56, spacing: 4, available
 let tight = DockLayout.fittingTile(units: Array(repeating: 1, count: 30), wanted: 56, spacing: 4, available: 1000)
 check(tight * 30 + 4 * 29 <= 1000, "shrinks to fit: \(tight)")
 
+// MARK: Keeping windows clear of the Dock
+
+let screen = CGRect(x: 0, y: 0, width: 2560, height: 1440)
+let below = WindowFitRules.Space(side: .bottom, edge: 1440, depth: 84, screen: screen)
+let maximized = CGRect(x: 0, y: 30, width: 2560, height: 1410)
+check(WindowFitRules.fitted(maximized, in: below) == CGRect(x: 0, y: 30, width: 2560, height: 1326), "maximized window ends at the Dock")
+check(WindowFitRules.fitted(maximized, in: below).map { WindowFitRules.extended($0, in: below) } == maximized, "and gets its size back")
+check(WindowFitRules.fitted(WindowFitRules.fitted(maximized, in: below)!, in: below) == nil, "a fitted window isn't shortened again")
+check(WindowFitRules.fitted(CGRect(x: 8, y: 38, width: 1268, height: 1394), in: below)?.maxY == 1356, "tiled with margins")
+check(WindowFitRules.fitted(CGRect(x: 300, y: 200, width: 900, height: 700), in: below) == nil, "normal window stays")
+check(WindowFitRules.fitted(CGRect(x: 300, y: 900, width: 900, height: 700), in: below) == nil, "window pushed off the screen stays")
+check(WindowFitRules.fitted(CGRect(x: 2560, y: 30, width: 1920, height: 1410), in: below) == nil, "window on another display stays")
+let beside = WindowFitRules.Space(side: .left, edge: 0, depth: 84, screen: screen)
+check(WindowFitRules.fitted(maximized, in: beside) == CGRect(x: 84, y: 30, width: 2476, height: 1410), "Dock on the left")
+check(WindowFitRules.fitted(maximized, in: WindowFitRules.Space(side: .right, edge: 2560, depth: 84, screen: screen))?.maxX == 2476, "Dock on the right")
+
 // MARK: Lyrics, GitHub, calculator, secrets, updates
 
 let html = "<td data-date=\"2026-12-22\" class=\"x\" data-level=\"3\"></td><td data-date=\"2026-12-21\" data-level=\"0\"></td><td></td>"

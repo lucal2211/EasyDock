@@ -43,7 +43,7 @@ All optional; everything else works without them.
 
 | Permission | Used for |
 |---|---|
-| Accessibility | Badges and the window list of an app |
+| Accessibility | Windows that end at the Dock, badges and the window list of an app |
 | Screen Recording | Window previews |
 | Calendar, Reminders | Their widgets |
 | System audio | Volume Mixer |
@@ -53,7 +53,7 @@ All optional; everything else works without them.
 | Part | Notes |
 |---|---|
 | Replacing the Dock | macOS can't run without its Dock (it also runs Mission Control). EasyDock sets it to hide with a very long delay and restores your own values when it quits. If EasyDock ever crashes, open it again or run `/Applications/EasyDock.app/Contents/MacOS/EasyDock --restore-dock`. |
-| Windows under the Dock | Only Apple's Dock can reserve screen space, so maximized windows reach the screen edge. *Hide automatically → When a window covers it* keeps them usable. |
+| Windows and the Dock | Only Apple's Dock can reserve screen space. With Accessibility access EasyDock shortens maximized and tiled windows so they end at the Dock; without it, *Hide automatically → When a window covers it* keeps them usable. |
 | Badges | Read from the macOS Dock through Accessibility, also while it is hidden. |
 | Minimized windows | Listed on right-click; the animation still goes to the hidden macOS Dock. |
 | Data | Weather from Open-Meteo, lyrics from LRCLIB, contributions from the public GitHub profile page. No account, no tracking. Tiles are stored in `~/Library/Application Support/EasyDock/workspaces.json`. |

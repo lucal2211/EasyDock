@@ -46,7 +46,6 @@
 "Aurora" = "Aurora";
 "Back to work" = "Back to work";
 "Badges" = "Badges";
-"Badges and the window list of an app" = "Badges and the window list of an app";
 "Badges need Accessibility access, window previews need Screen Recording access (see Permissions)." = "Badges need Accessibility access, window previews need Screen Recording access (see Permissions).";
 "Battery" = "Battery";
 "Bottom" = "Bottom";
@@ -176,6 +175,7 @@
 "Join" = "Join";
 "Keep Awake" = "Keep Awake";
 "Keep in Dock" = "Keep in Dock";
+"Keep windows clear of the Dock" = "Keep windows clear of the Dock";
 "Language" = "Language";
 "Left" = "Left";
 "Light" = "Light";
@@ -202,6 +202,7 @@
 "Move Here" = "Move Here";
 "Move the pointer to the screen edge to bring it back. In full screen apps it is always hidden." = "Move the pointer to the screen edge to bring it back. In full screen apps it is always hidden.";
 "Music" = "Music";
+"Needs Accessibility access" = "Needs Accessibility access";
 "Needs permission" = "Needs permission";
 "Needs permission: %@" = "Needs permission: %@";
 "Neon City" = "Neon City";
@@ -356,6 +357,7 @@
 "Window" = "Window";
 "Window previews" = "Window previews";
 "Window to clipboard" = "Window to clipboard";
+"Windows that end at the Dock, badges and the window list of an app" = "Windows that end at the Dock, badges and the window list of an app";
 "Windows, quit, options and adding tiles" = "Windows, quit, options and adding tiles";
 "Winter" = "Winter";
 "Work" = "Work";

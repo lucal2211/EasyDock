@@ -106,6 +106,8 @@ final class AppSettings: ObservableObject {
     @Stored("magnification") var magnification = true
     @Stored("magnifiedScale") var magnifiedScale = 1.5
     @Stored("hideMode") var hideMode = HideMode.never
+    /// Shortens maximized windows so they end at the Dock.
+    @Stored("fitWindows") var fitWindows = true
     @Stored("displayChoice") var displayChoice = DisplayChoice.main
     @Stored("showLabels") var showLabels = true
     @Stored("replaceSystemDock") var replaceSystemDock = false

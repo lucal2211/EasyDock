@@ -3,6 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${TMPDIR:-/tmp}/easydock-tests"
-xcrun swiftc -O -o "$OUT" Tests/main.swift Tests/Stubs.swift EasyDock/Dock/DockLayout.swift \
+xcrun swiftc -O -o "$OUT" Tests/main.swift Tests/Stubs.swift EasyDock/Dock/{DockLayout,WindowFitRules}.swift \
     EasyDock/Services/Calculator.swift EasyDock/Support/{SecretDetector,Updater,GitHubParser}.swift
 "$OUT"
