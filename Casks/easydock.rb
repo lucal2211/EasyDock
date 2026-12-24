@@ -3,7 +3,7 @@
 #   brew install --cask easydock
 cask "easydock" do
   version "0.1"
-  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "aa61b64655a40cb7aa2d2173beaafc1ac82abe39d441e1f36066d03e4d972591"
 
   url "https://github.com/lucal2211/EasyDock/releases/download/v#{version}/EasyDock-#{version}.dmg"
   name "EasyDock"
